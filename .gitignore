@@ -1,0 +1,26 @@
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Uploaded documents
+uploads/*
+!uploads/.gitkeep
+
+# Vector embeddings
+vector_store/*
+!vector_store/.gitkeep
+
+# Local databases
+data/*.db
+data/*.sqlite3
+
+# Logs and editor files
+*.log
+.vscode/
+.DS_Store

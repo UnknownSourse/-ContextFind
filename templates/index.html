@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContextFind – Intelligent Semantic Document Search</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/logo.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <img src="{{ url_for('static', filename='assets/logo.svg') }}" alt="ContextFind logo" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">ContextFind</span>
+            <span class="brand-tag">Local Semantic Search</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="upload">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Upload Documents</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>Semantic Search</span>
+        </button>
+        <button class="nav-item" data-view="documents">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>My Documents</span>
+          <span id="navDocCount" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Search History</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-status-card">
+          <div class="status-row">
+            <span id="modelStatusDot" class="status-dot"></span>
+            <span class="status-label">Local NLP Engine</span>
+          </div>
+          <div id="modelNameLabel" class="model-name">all-MiniLM-L6-v2</div>
+        </div>
+        <button id="themeToggleBtn" class="theme-toggle-btn" type="button">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span id="themeToggleLabel">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Search across your local document knowledge base by meaning.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="offline-pill" title="All processing and embeddings run locally on your machine">
+            <span class="pulse-dot"></span>
+            100% Local &amp; Offline
+          </span>
+          <button class="btn btn-primary btn-sm" id="quickUploadBtn" type="button">
+            + Upload Docs
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- View: Dashboard -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-indigo">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Total Documents</span>
+                <span id="statTotalDocs" class="stat-value">0</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-violet">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 6h16M4 12h16M4 18h10"/>
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Indexed Passages</span>
+                <span id="statTotalPassages" class="stat-value">0</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-blue">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Total Searches</span>
+                <span id="statTotalSearches" class="stat-value">0</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-emerald">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Last Indexed Document</span>
+                <span id="statLastDoc" class="stat-value stat-value-sm">None yet</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Semantic Search Bar -->
+          <div class="card search-hero-card">
+            <div class="search-hero-header">
+              <h2>Semantic Document Search</h2>
+              <div class="search-controls-inline">
+                <label class="inline-control">
+                  <span>Top-K</span>
+                  <input id="dashTopKInput" type="number" min="1" max="50" value="5" />
+                </label>
+                <label class="inline-control">
+                  <span>Min Score</span>
+                  <input id="dashMinSimInput" type="number" min="0" max="1" step="0.05" value="0.20" />
+                </label>
+              </div>
+            </div>
+
+            <form id="dashboardSearchForm" class="search-bar-form">
+              <div class="search-input-wrap">
+                <svg class="search-input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  id="dashboardSearchInput"
+                  type="text"
+                  class="search-input"
+                  placeholder="Ask anything about your documents..."
+                  autocomplete="off"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary search-submit-btn">Search</button>
+            </form>
+
+            <div class="sample-queries">
+              <span class="sample-label">Try asking:</span>
+              <button type="button" class="sample-chip" data-query="How can computers think like humans?">How can computers think like humans?</button>
+              <button type="button" class="sample-chip" data-query="Explain the importance of neural networks.">Explain the importance of neural networks.</button>
+              <button type="button" class="sample-chip" data-query="How does an operating system manage processes?">How does an operating system manage processes?</button>
+              <button type="button" class="sample-chip" data-query="What are the advantages of cloud computing?">What are the advantages of cloud computing?</button>
+            </div>
+          </div>
+
+          <!-- Dashboard Results Container -->
+          <div id="dashboardResultsSection" class="results-section hidden">
+            <div class="section-header">
+              <div>
+                <h3 id="dashboardResultsTitle">Search Results</h3>
+                <p id="dashboardResultsMeta" class="section-meta"></p>
+              </div>
+            </div>
+            <div id="dashboardResultsList" class="results-list"></div>
+          </div>
+
+          <!-- Dashboard Bottom Grid: Quick Upload + Recent Searches -->
+          <div class="dashboard-split">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Quick Upload</h3>
+                <button type="button" class="link-btn" data-jump-view="upload">Full Uploader &rarr;</button>
+              </div>
+              <div id="dashDropZone" class="drop-zone drop-zone-compact" tabindex="0" role="button" aria-label="Upload documents by clicking or dragging files">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p class="drop-title">Drag &amp; drop PDF, DOCX, or TXT files</p>
+                <p class="drop-subtitle">or <span class="browse-link">browse from computer</span></p>
+                <input id="dashFileInput" type="file" multiple accept=".pdf,.docx,.txt" hidden />
+              </div>
+              <div id="dashUploadStatusList" class="upload-status-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Recent Searches</h3>
+                <button type="button" class="link-btn" data-jump-view="history">View All &rarr;</button>
+              </div>
+              <div id="dashRecentHistory" class="recent-history-list">
+                <div class="empty-inline">No recent searches yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Upload Documents -->
+        <section id="view-upload" class="view-section">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2>Upload &amp; Index Documents</h2>
+                <p class="muted-text">Supported formats: PDF (.pdf), Word (.docx), and Text (.txt) up to 25 MB per file.</p>
+              </div>
+            </div>
+
+            <div id="mainDropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop documents here or click to browse">
+              <div class="drop-zone-icon">
+                <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <h3>Drag and drop your documents here</h3>
+              <p class="drop-subtitle">Multiple files supported. Duplicate documents are detected automatically.</p>
+              <button id="browseFilesBtn" type="button" class="btn btn-primary">Browse Files</button>
+              <input id="mainFileInput" type="file" multiple accept=".pdf,.docx,.txt" hidden />
+              <div class="format-badges">
+                <span class="format-badge">.PDF</span>
+                <span class="format-badge">.DOCX</span>
+                <span class="format-badge">.TXT</span>
+              </div>
+            </div>
+
+            <div id="uploadQueueSection" class="upload-queue hidden">
+              <div class="section-header">
+                <h3>Upload Progress &amp; Status</h3>
+                <button id="clearUploadQueueBtn" type="button" class="btn btn-ghost btn-sm">Clear List</button>
+              </div>
+              <div id="mainUploadStatusList" class="upload-status-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Semantic Search -->
+        <section id="view-search" class="view-section">
+          <div class="card search-hero-card">
+            <div class="search-hero-header">
+              <h2>Natural Language Search</h2>
+              <div class="search-controls-inline">
+                <label class="inline-control">
+                  <span>Top-K</span>
+                  <input id="searchTopKInput" type="number" min="1" max="50" value="5" />
+                </label>
+                <label class="inline-control">
+                  <span>Min Score</span>
+                  <input id="searchMinSimInput" type="number" min="0" max="1" step="0.05" value="0.20" />
+                </label>
+              </div>
+            </div>
+            <form id="mainSearchForm" class="search-bar-form">
+              <div class="search-input-wrap">
+                <svg class="search-input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  id="mainSearchInput"
+                  type="text"
+                  class="search-input"
+                  placeholder="Ask anything about your documents..."
+                  autocomplete="off"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary search-submit-btn">Search</button>
+            </form>
+          </div>
+
+          <div id="mainResultsSection" class="results-section">
+            <div class="section-header">
+              <div>
+                <h3 id="mainResultsTitle">Search Results</h3>
+                <p id="mainResultsMeta" class="section-meta">Enter a natural-language query above to retrieve relevant passages.</p>
+              </div>
+            </div>
+            <div id="mainResultsList" class="results-list">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <h4>Ready to search</h4>
+                <p>ContextFind compares the meaning of your query against every indexed passage using semantic embeddings.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: My Documents -->
+        <section id="view-documents" class="view-section">
+          <div class="card">
+            <div class="card-header-row wrap-row">
+              <div>
+                <h2>My Documents</h2>
+                <p id="documentsSummaryText" class="muted-text">0 documents · 0 indexed passages</p>
+              </div>
+              <div class="header-btn-group">
+                <button id="reindexIncrementalBtn" type="button" class="btn btn-secondary btn-sm">
+                  Re-index Unchanged/Pending
+                </button>
+                <button id="reindexForceBtn" type="button" class="btn btn-primary btn-sm">
+                  Force Re-index All
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th>Document</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Passages</th>
+                    <th>Status</th>
+                    <th>Indexed At</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="documentsTableBody">
+                  <tr>
+                    <td colspan="7" class="empty-table-cell">No documents uploaded yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Search History -->
+        <section id="view-history" class="view-section">
+          <div class="card">
+            <div class="card-header-row wrap-row">
+              <div>
+                <h2>Search History</h2>
+                <p class="muted-text">Repeat any previous query with one click or clear your local history.</p>
+              </div>
+              <button id="clearHistoryBtn" type="button" class="btn btn-danger-outline btn-sm">
+                Clear Search History
+              </button>
+            </div>
+            <div id="historyListContainer" class="history-list">
+              <div class="empty-state">
+                <h4>No search history</h4>
+                <p>Your recent semantic searches will appear here.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Settings -->
+        <section id="view-settings" class="view-section">
+          <div class="card settings-card">
+            <h2>Engine &amp; UI Settings</h2>
+            <p class="muted-text">Configure semantic retrieval thresholds, document chunking parameters, and appearance.</p>
+
+            <form id="settingsForm" class="settings-form">
+              <div class="settings-grid">
+                <div class="form-group">
+                  <label for="settingTopK">Default Top-K Results</label>
+                  <input id="settingTopK" type="number" min="1" max="50" required />
+                  <small>Number of top relevant passages returned per search (1–50).</small>
+                </div>
+
+                <div class="form-group">
+                  <label for="settingMinSim">Minimum Similarity Threshold (<span id="settingMinSimLabel">0.20</span>)</label>
+                  <input id="settingMinSim" type="range" min="0" max="0.95" step="0.05" />
+                  <small>Passages scoring below this cosine similarity are filtered out.</small>
+                </div>
+
+                <div class="form-group">
+                  <label for="settingChunkSize">Chunk Size (words)</label>
+                  <input id="settingChunkSize" type="number" min="30" max="1500" required />
+                  <small>Target number of words per document passage (default: 300).</small>
+                </div>
+
+                <div class="form-group">
+                  <label for="settingChunkOverlap">Chunk Overlap (words)</label>
+                  <input id="settingChunkOverlap" type="number" min="0" max="500" required />
+                  <small>Overlapping words shared between adjacent chunks (default: 50).</small>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+                <button type="button" id="saveAndReindexBtn" class="btn btn-secondary">
+                  Save &amp; Re-index Existing Documents
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Full Passage Modal -->
+  <div id="passageModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle" class="modal-title">Full Passage</h3>
+          <p id="modalMeta" class="modal-meta"></p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="copyPassageBtn" class="btn btn-secondary btn-sm" type="button">Copy Text</button>
+        <button id="modalDoneBtn" class="btn btn-primary btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Action Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle" class="modal-title">Confirm Action</h3>
+        <button id="closeConfirmBtn" class="icon-btn" type="button" aria-label="Close confirmation">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="confirmMessage" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="confirmCancelBtn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger btn-sm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
